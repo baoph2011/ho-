@@ -1,0 +1,333 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private student profile and overall Grade 10 Chemistry learning statistics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Student display name."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total experience points earned."
+        },
+        "quizzesCompleted": {
+          "type": "integer",
+          "description": "Total quizzes finished."
+        },
+        "totalQuestionsAnswered": {
+          "type": "integer",
+          "description": "Total quiz questions answered."
+        },
+        "totalCorrectAnswers": {
+          "type": "integer",
+          "description": "Total quiz questions answered correctly."
+        },
+        "topicsCompleted": {
+          "type": "integer",
+          "description": "Number of Grade 10 Chemistry topics marked completed."
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Active study streak in days."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "xp",
+        "quizzesCompleted",
+        "totalQuestionsAnswered",
+        "totalCorrectAnswers",
+        "topicsCompleted",
+        "streakDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TopicProgress": {
+      "title": "TopicProgress",
+      "description": "Personalized study progress for a specific Grade 10 Chemistry topic.",
+      "type": "object",
+      "properties": {
+        "topicId": {
+          "type": "string",
+          "description": "Identifier of the chemistry topic."
+        },
+        "theoryRead": {
+          "type": "boolean",
+          "description": "Whether the student completed reading the topic theory."
+        },
+        "equationsStudied": {
+          "type": "integer",
+          "description": "Count of chemical equations reviewed in this topic."
+        },
+        "exercisesCompleted": {
+          "type": "integer",
+          "description": "Count of step-by-step exercises reviewed in this topic."
+        },
+        "quizBestScore": {
+          "type": "integer",
+          "description": "Best percentage score (0-100) on this topic's quiz."
+        },
+        "quizAttempts": {
+          "type": "integer",
+          "description": "Number of quiz attempts for this topic."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "topicId",
+        "theoryRead",
+        "equationsStudied",
+        "exercisesCompleted",
+        "quizBestScore",
+        "quizAttempts",
+        "updatedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Record of a completed quiz session categorized by topic and difficulty.",
+      "type": "object",
+      "properties": {
+        "topicId": {
+          "type": "string",
+          "description": "Topic ID or 'all' for comprehensive quiz."
+        },
+        "topicTitle": {
+          "type": "string",
+          "description": "Display title of the quiz topic."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["EASY", "MEDIUM", "HARD", "MIXED"],
+          "description": "Difficulty category of the quiz."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Number of correct answers."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions in the quiz."
+        },
+        "xpEarned": {
+          "type": "integer",
+          "description": "XP awarded for this attempt."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "topicId",
+        "topicTitle",
+        "difficulty",
+        "score",
+        "totalQuestions",
+        "xpEarned",
+        "createdAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII student ranking entry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Public visibility marker for secure list queries."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Student display name."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total XP points."
+        },
+        "quizzesCompleted": {
+          "type": "integer",
+          "description": "Completed quizzes count."
+        },
+        "topicsCompleted": {
+          "type": "integer",
+          "description": "Completed topics count."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "visibility",
+        "displayName",
+        "xp",
+        "quizzesCompleted",
+        "topicsCompleted",
+        "updatedAt"
+      ]
+    },
+    "ForumPost": {
+      "title": "ForumPost",
+      "description": "Community discussion post for Grade 10 Chemistry lessons.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the post author."
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the author."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Public visibility marker for secure list queries."
+        },
+        "topicTag": {
+          "type": "string",
+          "description": "Chemistry topic category tag."
+        },
+        "title": {
+          "type": "string",
+          "description": "Post title."
+        },
+        "content": {
+          "type": "string",
+          "description": "Post body content."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "visibility",
+        "topicTag",
+        "title",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ForumReply": {
+      "title": "ForumReply",
+      "description": "Reply to a chemistry forum discussion post.",
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string",
+          "description": "Parent forum post ID."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reply author."
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the reply author."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Public visibility marker for secure list queries."
+        },
+        "content": {
+          "type": "string",
+          "description": "Reply text."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "postId",
+        "authorId",
+        "authorName",
+        "visibility",
+        "content",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-isolated student profile and global progress stats."
+    },
+    "/users/{userId}/topic_progress/{topicId}": {
+      "schema": {
+        "$ref": "#/entities/TopicProgress"
+      },
+      "description": "Per-topic mastery progress for each student."
+    },
+    "/users/{userId}/quiz_attempts/{attemptId}": {
+      "schema": {
+        "$ref": "#/entities/QuizAttempt"
+      },
+      "description": "Completed quiz history per student."
+    },
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public non-PII leaderboard entries readable by authenticated students."
+    },
+    "/forum_posts/{postId}": {
+      "schema": {
+        "$ref": "#/entities/ForumPost"
+      },
+      "description": "Public Grade 10 Chemistry discussion forum posts."
+    },
+    "/forum_posts/{postId}/replies/{replyId}": {
+      "schema": {
+        "$ref": "#/entities/ForumReply"
+      },
+      "description": "Replies nested under a forum discussion post."
+    }
+  }
+}

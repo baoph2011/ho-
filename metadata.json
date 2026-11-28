@@ -1,0 +1,6 @@
+{
+  "name": "Hóa 10",
+  "description": "Ứng dụng ôn tập Hóa học lớp 10 theo chuyên đề, tra cứu bảng tuần hoàn tương tác, trắc nghiệm phân loại độ khó, theo dõi tiến độ cá nhân, bảng xếp hạng và diễn đàn trao đổi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

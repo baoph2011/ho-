@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Hóa 10</string>
+    <string name="auth_welcome_title">Hóa học 10 Mastery</string>
+    <string name="auth_welcome_subtitle">Ôn tập chuyên đề, phương trình hóa học, lời giải từng bước, bảng tuần hoàn tương tác, trắc nghiệm phân cấp, bảng xếp hạng &amp; diễn đàn.</string>
+    <string name="sign_in_google">Đăng nhập bằng Google</string>
+    <string name="nav_topics">Chuyên đề</string>
+    <string name="nav_periodic">Bảng TH</string>
+    <string name="nav_quiz">Trắc nghiệm</string>
+    <string name="nav_forum">Diễn đàn</string>
+    <string name="nav_progress">Tiến độ</string>
+</resources>

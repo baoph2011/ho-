@@ -1,0 +1,220 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+             data.quizzesCompleted is int && data.quizzesCompleted >= 0 && data.quizzesCompleted <= 100000 &&
+             data.totalQuestionsAnswered is int && data.totalQuestionsAnswered >= 0 && data.totalQuestionsAnswered <= 1000000 &&
+             data.totalCorrectAnswers is int && data.totalCorrectAnswers >= 0 && data.totalCorrectAnswers <= data.totalQuestionsAnswered &&
+             data.topicsCompleted is int && data.topicsCompleted >= 0 && data.topicsCompleted <= 7 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTopicProgress(data, topicId) {
+      return data.topicId is string &&
+             data.topicId == topicId &&
+             data.theoryRead is bool &&
+             data.equationsStudied is int && data.equationsStudied >= 0 && data.equationsStudied <= 500 &&
+             data.exercisesCompleted is int && data.exercisesCompleted >= 0 && data.exercisesCompleted <= 500 &&
+             data.quizBestScore is int && data.quizBestScore >= 0 && data.quizBestScore <= 100 &&
+             data.quizAttempts is int && data.quizAttempts >= 0 && data.quizAttempts <= 100000 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidQuizAttempt(data) {
+      return data.topicId is string && data.topicId.size() >= 1 && data.topicId.size() <= 64 &&
+             data.topicTitle is string && data.topicTitle.size() >= 1 && data.topicTitle.size() <= 120 &&
+             data.difficulty in ['EASY', 'MEDIUM', 'HARD', 'MIXED'] &&
+             data.score is int && data.score >= 0 &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 50 &&
+             data.score <= data.totalQuestions &&
+             data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.visibility == 'public' &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+             data.quizzesCompleted is int && data.quizzesCompleted >= 0 && data.quizzesCompleted <= 100000 &&
+             data.topicsCompleted is int && data.topicsCompleted >= 0 && data.topicsCompleted <= 7 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidForumPost(data) {
+      return data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             data.visibility == 'public' &&
+             data.topicTag is string && data.topicTag.size() >= 1 && data.topicTag.size() <= 64 &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+             data.content is string && data.content.size() >= 5 && data.content.size() <= 2000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidForumReply(data, postId) {
+      return data.postId is string &&
+             data.postId == postId &&
+             data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             data.visibility == 'public' &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // 1. User Profiles (strictly owner-only)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'xp', 'quizzesCompleted', 'totalQuestionsAnswered', 'totalCorrectAnswers', 'topicsCompleted', 'streakDays', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'xp', 'quizzesCompleted', 'totalQuestionsAnswered', 'totalCorrectAnswers', 'topicsCompleted', 'streakDays', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'xp', 'quizzesCompleted', 'totalQuestionsAnswered', 'totalCorrectAnswers', 'topicsCompleted', 'streakDays', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // 2. Per-topic progress subcollection (owner-only via {userId} wildcard)
+      match /topic_progress/{topicId} {
+        allow get: if isValidId(userId) && isValidId(topicId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(topicId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['topicId', 'theoryRead', 'equationsStudied', 'exercisesCompleted', 'quizBestScore', 'quizAttempts', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['topicId', 'theoryRead', 'equationsStudied', 'exercisesCompleted', 'quizBestScore', 'quizAttempts', 'updatedAt']) &&
+                         isValidTopicProgress(incoming(), topicId);
+
+        allow update: if isValidId(userId) &&
+                         isValidId(topicId) &&
+                         isOwner(userId) &&
+                         isValidTopicProgress(incoming(), topicId) &&
+                         incoming().topicId == existing().topicId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['theoryRead', 'equationsStudied', 'exercisesCompleted', 'quizBestScore', 'quizAttempts', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(topicId) && isOwner(userId);
+      }
+
+      // 3. Quiz attempts subcollection (owner-only via {userId} wildcard)
+      match /quiz_attempts/{attemptId} {
+        allow get: if isValidId(userId) && isValidId(attemptId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(attemptId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['topicId', 'topicTitle', 'difficulty', 'score', 'totalQuestions', 'xpEarned', 'createdAt']) &&
+                         incoming().keys().hasOnly(['topicId', 'topicTitle', 'difficulty', 'score', 'totalQuestions', 'xpEarned', 'createdAt']) &&
+                         isValidQuizAttempt(incoming());
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(attemptId) && isOwner(userId);
+      }
+    }
+
+    // 4. Public Non-PII Leaderboard (readable by signed-in students with visibility == 'public', writable only by owner)
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || (isSignedIn() && resource != null && existing().visibility == 'public'));
+      allow list: if isSignedIn() && existing().visibility == 'public';
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll(['userId', 'visibility', 'displayName', 'xp', 'quizzesCompleted', 'topicsCompleted', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'visibility', 'displayName', 'xp', 'quizzesCompleted', 'topicsCompleted', 'updatedAt']) &&
+                       isValidLeaderboardEntry(incoming());
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidLeaderboardEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().visibility == existing().visibility &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'xp', 'quizzesCompleted', 'topicsCompleted', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // 5. Discussion Forum Posts (readable by signed-in students with visibility == 'public', editable/deletable only by author)
+    match /forum_posts/{postId} {
+      allow get: if isValidId(postId) && isSignedIn() && resource != null && (existing().visibility == 'public' || existing().authorId == request.auth.uid);
+      allow list: if isSignedIn() && existing().visibility == 'public';
+
+      allow create: if isValidId(postId) &&
+                       isSignedIn() &&
+                       incoming().keys().hasAll(['authorId', 'authorName', 'visibility', 'topicTag', 'title', 'content', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['authorId', 'authorName', 'visibility', 'topicTag', 'title', 'content', 'createdAt', 'updatedAt']) &&
+                       isValidForumPost(incoming());
+
+      allow update: if isValidId(postId) &&
+                       isSignedIn() &&
+                       existing().authorId == request.auth.uid &&
+                       isValidForumPost(incoming()) &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().visibility == existing().visibility &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['authorName', 'topicTag', 'title', 'content', 'updatedAt']);
+
+      allow delete: if isValidId(postId) && isSignedIn() && existing().authorId == request.auth.uid;
+
+      // 6. Forum Replies (parent post must exist on create; readable by signed-in students with visibility == 'public')
+      match /replies/{replyId} {
+        allow get: if isValidId(postId) && isValidId(replyId) && isSignedIn() && resource != null && (existing().visibility == 'public' || existing().authorId == request.auth.uid);
+        allow list: if isValidId(postId) && isSignedIn() && existing().visibility == 'public';
+
+        allow create: if isValidId(postId) &&
+                         isValidId(replyId) &&
+                         isSignedIn() &&
+                         incoming().keys().hasAll(['postId', 'authorId', 'authorName', 'visibility', 'content', 'createdAt']) &&
+                         incoming().keys().hasOnly(['postId', 'authorId', 'authorName', 'visibility', 'content', 'createdAt']) &&
+                         isValidForumReply(incoming(), postId) &&
+                         exists(/databases/$(database)/documents/forum_posts/$(postId));
+
+        allow update: if false;
+        allow delete: if isValidId(postId) && isValidId(replyId) && isSignedIn() && existing().authorId == request.auth.uid;
+      }
+    }
+  }
+}
